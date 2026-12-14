@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PocketTeX</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PocketTeX">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="btnProjects" title="Projects">☰</button>
+  <span id="projName">PocketTeX</span>
+  <span id="status" class="status">Loading…</span>
+  <div class="spacer"></div>
+  <label class="toggle" title="Compile automatically after you stop typing"><input type="checkbox" id="autoCompile"> Auto</label>
+  <button id="btnCompile" class="primary" disabled>▶ Compile</button>
+  <button id="btnPdf" title="Download PDF">PDF ⇩</button>
+  <button id="btnHistory" title="Version history">🕘</button>
+  <button id="btnLayout" title="Switch layout (split / editor / PDF)">⇆</button>
+</header>
+
+<main id="main" class="split">
+  <aside id="side">
+    <div class="paneHead">Files
+      <span class="grow"></span>
+      <button id="btnNewFile" title="New file">＋📄</button>
+      <button id="btnNewFolder" title="New folder">＋📁</button>
+      <button id="btnImport" title="Upload files or a .zip">⇧</button>
+    </div>
+    <ul id="fileTree" class="tree"></ul>
+    <input id="fileInput" type="file" multiple hidden>
+    <div class="paneHead">Outline</div>
+    <ul id="outline" class="tree outline"></ul>
+  </aside>
+
+  <section id="editorPane">
+    <div class="paneHead">
+      <span id="curFile" class="grow">—</span>
+      <span id="wordCount" class="mute"></span>
+      <button id="btnSetMain" title="Set as main document">★</button>
+      <button id="btnRename" title="Rename / move file">✎</button>
+      <button id="btnDelFile" title="Delete file">🗑</button>
+    </div>
+    <div id="toolbar">
+      <button data-wrap="\textbf{|}" title="Bold (⌘B)"><b>B</b></button>
+      <button data-wrap="\textit{|}" title="Italic (⌘I)"><i>I</i></button>
+      <button data-wrap="\section{|}" title="Section">§</button>
+      <button data-wrap="\subsection{|}" title="Subsection">§§</button>
+      <button data-wrap="$|$" title="Inline math">$x$</button>
+      <button data-snippet="equation" title="Equation">∑</button>
+      <button data-snippet="itemize" title="Bullet list">•</button>
+      <button data-snippet="figure" title="Figure">🖼</button>
+      <button data-snippet="table" title="Table">▦</button>
+      <button data-snippet="frame" title="Beamer frame">▭</button>
+      <button data-snippet="code" title="Python code (listings)">{ }</button>
+      <button data-wrap="\cite{|}" title="Citation">[1]</button>
+      <button data-wrap="\ref{|}" title="Reference">ref</button>
+      <span class="grow"></span>
+      <button id="btnSearch" title="Find and replace (⌘F)">🔍</button>
+    </div>
+    <div id="editor"></div>
+    <div id="imageView" hidden></div>
+  </section>
+
+  <section id="previewPane">
+    <div class="paneHead">
+      <button id="tabPdf" class="tab active">PDF</button>
+      <button id="tabLog" class="tab">Logs <span id="issueCount" class="badge" hidden></span></button>
+      <span class="grow"></span>
+      <span id="pageInfo" class="mute"></span>
+      <button id="btnZoomOut" title="Zoom out">−</button>
+      <button id="btnFit" title="Fit width">↔</button>
+      <button id="btnZoomIn" title="Zoom in">＋</button>
+    </div>
+    <div id="pdfView"><p class="hint">Press Compile (⌘S) to see your PDF.</p></div>
+    <div id="logPane" hidden>
+      <ul id="issues"></ul>
+      <details><summary>Raw log</summary><pre id="rawLog"></pre></details>
+    </div>
+  </section>
+</main>
+
+<dialog id="projDialog">
+  <h3>Projects</h3>
+  <ul id="projList"></ul>
+  <div class="row">
+    <button data-new="ieee">New IEEE paper</button>
+    <button data-new="beamer">New Beamer + Python</button>
+    <button data-new="blank">New blank</button>
+  </div>
+  <div class="row">
+    <button id="btnExport">Export project (.zip)</button>
+    <button id="btnImportZip">Import project (.zip)</button>
+    <input id="zipInput" type="file" accept=".zip,application/zip" hidden>
+  </div>
+  <div class="row"><button id="btnWarm">Prepare for offline use</button></div>
+  <p id="offlineInfo" class="hint"></p>
+  <div class="row"><button id="btnCloseDlg" class="primary">Close</button></div>
+</dialog>
+
+<dialog id="histDialog">
+  <h3>Version history</h3>
+  <p class="hint">A snapshot is saved automatically each time you compile (last 30 kept), and before any restore.</p>
+  <ul id="histList"></ul>
+  <div class="row"><button id="btnSnapshot">Save snapshot now</button><button id="btnCloseHist" class="primary">Close</button></div>
+</dialog>
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/codemirror.min.js"></script>
+<script src="templates.js"></script>
+<script src="engine.js"></script>
+<script src="latex.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

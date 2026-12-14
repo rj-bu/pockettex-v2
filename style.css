@@ -1,0 +1,60 @@
+:root{--bg:#1e1f22;--panel:#26282c;--line:#3a3d42;--fg:#e6e6e6;--mute:#9aa0a6;--acc:#3fa66b;--err:#e5534b;--warn:#d29922;--sel:#34373d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px -apple-system,system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.spacer,.grow{flex:1}
+button{background:#33363b;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.toggle{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:4px}
+#projName{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.status{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status.err{color:var(--err)}
+.mute{color:var(--mute);font-size:12px}
+main{flex:1;display:grid;min-height:0}
+main.split{grid-template-columns:200px 1fr 1fr}
+main.edit{grid-template-columns:200px 1fr 0}
+main.view{grid-template-columns:0 0 1fr}
+main.noside.split{grid-template-columns:0 1fr 1fr}
+main>*{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;border-right:1px solid var(--line)}
+.paneHead{display:flex;align-items:center;gap:6px;padding:6px 8px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line);min-height:38px}
+.paneHead span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#curFile{color:var(--fg)}
+.paneHead button{padding:3px 8px;font-size:13px}
+#side{background:var(--panel)}
+.tree{list-style:none;margin:0;padding:4px 0;overflow:auto;flex:1;min-height:60px}
+.tree li{padding:6px 10px;cursor:pointer;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tree li.active{background:var(--sel)}
+.tree li.dir{color:var(--mute)}
+.tree li.main::after{content:" ★";color:#e3b341}
+.outline li{font-size:13px;padding:4px 10px}
+.outline .l0{font-weight:600}.outline .l1{padding-left:20px}.outline .l2{padding-left:30px}.outline .l3{padding-left:40px;color:var(--mute)}
+#toolbar{display:flex;gap:4px;padding:4px 6px;border-bottom:1px solid var(--line);overflow-x:auto}
+#toolbar button{padding:3px 8px;font-size:13px;min-width:32px}
+#editor{flex:1;min-height:0;overflow:hidden}
+#editor .cm-editor{height:100%;font-size:14px}
+#editor .cm-scroller{font-family:ui-monospace,Menlo,monospace;line-height:1.5}
+#imageView{flex:1;overflow:auto;padding:12px;text-align:center;background:#333}
+#imageView img{max-width:100%}
+#pdfView{flex:1;overflow:auto;background:#525659;padding:10px;text-align:center;-webkit-overflow-scrolling:touch}
+#pdfView canvas{display:block;margin:0 auto 10px;box-shadow:0 2px 8px #0008}
+#logPane{flex:1;overflow:auto;padding:8px}
+#issues{list-style:none;margin:0;padding:0}
+#issues li{border-left:4px solid var(--warn);background:#2b2a24;margin:0 0 8px;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:13px}
+#issues li.error{border-color:var(--err);background:#2e2222}
+#issues li.ok{border-color:var(--acc);background:#22302a;cursor:default}
+#issues li b{display:block;margin-bottom:3px}
+#issues li pre{margin:4px 0 0;white-space:pre-wrap;color:var(--mute);font-size:12px}
+#rawLog{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;color:#bbb}
+.tab{background:transparent;border-color:transparent}
+.tab.active{background:#33363b;border-color:var(--line);color:var(--fg)}
+.badge{background:var(--err);color:#fff;border-radius:9px;padding:0 6px;font-size:11px;margin-left:3px}
+.hint{color:var(--mute);font-size:13px}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);max-height:85vh}
+dialog::backdrop{background:#0009}
+#projList,#histList{list-style:none;margin:0;padding:0;max-height:45vh;overflow:auto}
+#projList li,#histList li{display:flex;align-items:center;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+#projList li span,#histList li span{flex:1;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+@media (max-width:900px){main.split{grid-template-columns:0 1fr 1fr}main.edit{grid-template-columns:170px 1fr 0}}
