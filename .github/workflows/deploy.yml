@@ -1,0 +1,88 @@
+name: Build and deploy PocketTeX
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  # BusyTeX build (TeX Live 2023 compiled to WebAssembly) with bundled packages.
+  BUSYTEX_TAG: build_wasm_4499aa69fd3cf77ad86a47287d9a5193cf5ad993_7936974349_1
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the TeX engine and bundled TeX Live packages
+        run: |
+          set -e
+          mkdir -p busytex
+          for f in busytex_pipeline.js busytex_worker.js busytex.js busytex.wasm \
+                   texlive-basic.js texlive-basic.data \
+                   ubuntu-texlive-latex-recommended.js ubuntu-texlive-latex-recommended.data \
+                   ubuntu-texlive-latex-extra.js ubuntu-texlive-latex-extra.data \
+                   ubuntu-texlive-science.js ubuntu-texlive-science.data; do
+            curl -fsSL --retry 3 -o "busytex/$f" "https://github.com/busytex/busytex/releases/download/$BUSYTEX_TAG/$f"
+          done
+          # Fix a BusyTeX bug: the second LaTeX pass (after BibTeX) received a corrupted command.
+          sed -i 's/const exit_code = Module.callMain(args);/const exit_code = Module.callMain([...args]);/' busytex/busytex_pipeline.js
+          grep -q 'callMain(\[\.\.\.args\])' busytex/busytex_pipeline.js
+          # Always run all LaTeX passes so cross-references and the table of contents resolve.
+          sed -i "s/if(is_bibtex \&\& this.read_all_text(FS, bbl_path).trim() == '' \&\& (exit_code == 0 || exit_code == 2))/if(false)/" busytex/busytex_pipeline.js
+          grep -q 'if(false)' busytex/busytex_pipeline.js
+          ls -la busytex
+
+      - name: Add extra packages (TikZ/PGF, IEEEtran)
+        run: |
+          set -e
+          mkdir -p /tmp/x && cd /tmp/x
+          curl -fsSL --retry 3 -o pgf.tds.zip https://mirrors.ctan.org/install/graphics/pgf/base/pgf.tds.zip
+          curl -fsSL --retry 3 -o IEEEtran.zip https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip
+          mkdir -p texmf-dist && unzip -q -o pgf.tds.zip -d texmf-dist
+          unzip -q -o IEEEtran.zip -d ieee
+          mkdir -p texmf-dist/tex/latex/IEEEtran texmf-dist/bibtex/bst/IEEEtran
+          find ieee -name '*.cls' -exec cp {} texmf-dist/tex/latex/IEEEtran/ \;
+          find ieee -name '*.bst' -exec cp {} texmf-dist/bibtex/bst/IEEEtran/ \;
+          # Keep only what TeX needs at run time.
+          rm -rf texmf-dist/doc texmf-dist/source
+          # Build the ls-R file index that TeX uses to find files.
+          python3 - <<'PY'
+          import os
+          root = 'texmf-dist'
+          out = ['% ls-R -- filename database for kpathsea; do not change this line.', '']
+          for d, subdirs, files in sorted(os.walk(root)):
+              subdirs.sort()
+              rel = './' + os.path.relpath(d, root) if d != root else '.'
+              out.append(rel + ':' if rel != '.' else './:')
+              out += sorted(subdirs) + sorted(files)
+              out.append('')
+          open(os.path.join(root, 'ls-R'), 'w').write('\n'.join(out) + '\n')
+          PY
+          zip -q -r -9 "$GITHUB_WORKSPACE/extras.zip" texmf-dist
+          ls -la "$GITHUB_WORKSPACE/extras.zip"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
