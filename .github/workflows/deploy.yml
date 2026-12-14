@@ -22,7 +22,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Download the TeX engine and bundled TeX Live packages
         run: |
@@ -43,17 +43,30 @@ jobs:
           grep -q 'if(false)' busytex/busytex_pipeline.js
           ls -la busytex
 
-      - name: Add extra packages (TikZ/PGF, IEEEtran)
+      - name: Add extra packages (TikZ/PGF, IEEEtran, tikzfill)
         run: |
           set -e
           mkdir -p /tmp/x && cd /tmp/x
-          curl -fsSL --retry 3 -o pgf.tds.zip https://mirrors.ctan.org/install/graphics/pgf/base/pgf.tds.zip
-          curl -fsSL --retry 3 -o IEEEtran.zip https://mirrors.ctan.org/macros/latex/contrib/IEEEtran.zip
+          # Download from CTAN, trying several mirrors (a random mirror can have a bad certificate).
+          ctan() {
+            for m in https://mirrors.ctan.org https://ctan.math.utah.edu/ctan/tex-archive https://mirrors.mit.edu/CTAN https://ftp.fau.de/ctan https://mirror.las.iastate.edu/tex-archive; do
+              curl -fsSL --retry 2 -o "$1" "$m/$2" && return 0
+              echo "Mirror $m failed for $2, trying the next one…"
+            done
+            echo "Could not download $2 from any CTAN mirror"; return 1
+          }
+          ctan pgf.tds.zip install/graphics/pgf/base/pgf.tds.zip
+          ctan IEEEtran.zip macros/latex/contrib/IEEEtran.zip
+          ctan tikzfill.zip graphics/pgf/contrib/tikzfill.zip
           mkdir -p texmf-dist && unzip -q -o pgf.tds.zip -d texmf-dist
           unzip -q -o IEEEtran.zip -d ieee
           mkdir -p texmf-dist/tex/latex/IEEEtran texmf-dist/bibtex/bst/IEEEtran
           find ieee -name '*.cls' -exec cp {} texmf-dist/tex/latex/IEEEtran/ \;
           find ieee -name '*.bst' -exec cp {} texmf-dist/bibtex/bst/IEEEtran/ \;
+          # tikzfill: needed by tcolorbox's "skins"/"most" options
+          unzip -q -o tikzfill.zip -d tikzfill
+          mkdir -p texmf-dist/tex/latex/tikzfill
+          find tikzfill \( -name '*.sty' -o -name '*.code.tex' \) -exec cp {} texmf-dist/tex/latex/tikzfill/ \;
           # Keep only what TeX needs at run time.
           rm -rf texmf-dist/doc texmf-dist/source
           # Build the ls-R file index that TeX uses to find files.
